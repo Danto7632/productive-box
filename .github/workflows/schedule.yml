@@ -9,6 +9,8 @@ on:
 jobs:
   update-gist:
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
     steps:
       - name: Update gist
         uses: maxam2017/productive-box@master
@@ -16,3 +18,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           GIST_ID: ${{ secrets.GIST_ID }}
           TIMEZONE: Asia/Seoul
+      # GitHub turns off scheduled workflows after 60 days without repository
+      # activity. Re-enabling this workflow on every run resets that timer.
+      - name: Keep schedule enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/schedule.yml/enable"
